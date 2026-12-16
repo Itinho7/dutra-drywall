@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dutra Drywall</title>
+<meta name="claude:search" content="Aplicativo de orçamentos para forros, drywall, gesso e PVC. O profissional lança os serviços do catálogo com metragem, vê o total, o lucro e a lista de materiais, e envia o orçamento ao cliente por WhatsApp ou em PDF com a logo da própria empresa.">
+<meta name="theme-color" content="#2b4d2f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dutra Drywall">
+<link rel="apple-touch-icon" id="touchIcon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--c:#2b4d2f;--bg:#f2f4f8;--card:#fff;--ink:#121826;--mut:#667085;--line:#e3e7ee;--ok:#12a150;--bad:#d92d20;--wa:#22c55e;--r:16px}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:var(--c);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 12px #0002}
+header .logo{width:46px;height:46px;border-radius:50%;object-fit:contain;flex:none;box-shadow:0 0 0 2px #e3c26f}
+header .logo.ph{display:grid;place-items:center;color:var(--c);font-weight:800;font-size:20px}
+header .nm{flex:1;line-height:1.1}
+header .nm b{display:block;font-size:19px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .nm small{opacity:.8;font-size:13px}
+.hb{width:44px;height:44px;border-radius:12px;border:0;background:#ffffff26;color:#fff;display:grid;place-items:center;flex:none}
+.hb svg{width:22px;height:22px}
+main{max-width:640px;margin:0 auto;padding:16px 14px calc(env(safe-area-inset-bottom) + 40px)}
+.card{background:var(--card);border-radius:var(--r);padding:18px 16px;margin-bottom:14px;box-shadow:0 1px 3px #1018280f}
+.card h2{margin:0 0 14px;font-size:19px;display:flex;align-items:center;gap:10px}
+.card h2 i{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);display:grid;place-items:center;font-style:normal}
+.card h2 i svg{width:19px;height:19px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 6px}
+label:first-of-type{margin-top:0}
+input,select,textarea{width:100%;font-size:16px;padding:12px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;outline:none;min-height:48px;appearance:none}
+select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23667085' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:36px}
+input:focus,select:focus,textarea:focus{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px}
+.row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);padding:4px;border-radius:13px;gap:4px;margin-bottom:14px}
+.seg button{border:0;background:none;padding:10px;border-radius:10px;font-weight:600;color:var(--mut);min-height:44px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
+.chapa{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:color-mix(in srgb,var(--c) 7%,#fff);padding:10px;border-radius:12px;margin-top:12px}
+.chapa .t{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--c)}
+.chapa label{margin:0;display:flex;gap:8px;align-items:center;background:#fff;border-radius:10px;padding:10px;color:var(--ink);font-size:15px;border:1.5px solid transparent}
+.chapa label:has(input:checked){border-color:var(--c)}
+.chapa input{width:20px;height:20px;min-height:0;accent-color:var(--c);appearance:auto;flex:none}
+.chapa small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:16px;min-height:52px;background:var(--ink);color:#fff;margin-top:14px}
+.btn svg{width:20px;height:20px}
+.btn.pri{background:var(--c)}.btn.wa{background:var(--wa)}.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}.btn.red{background:#fff;color:var(--bad);border:1.5px solid #f3c1bc}
+.btn:active{transform:scale(.98)}
+.items{margin-top:16px}
+.items .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.items .hd b{font-size:13px;color:var(--mut)}
+.pill{background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
+.it{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.it .tx{flex:1}
+.it b{display:block;font-size:15px}
+.it span{font-size:13px;color:var(--mut)}
+.it .v{font-weight:700;font-size:15px;white-space:nowrap}
+.ib{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;flex:none}
+.ib svg{width:18px;height:18px}.ib.del{color:var(--bad)}
+.empty{text-align:center;color:var(--mut);padding:14px 0 4px;font-size:14px}
+.total{background:var(--c);color:#fff;border-radius:20px;padding:22px 20px;margin-bottom:14px}
+.total small{opacity:.85;font-weight:600;font-size:13px}
+.total .big{color:#e3c26f;font-size:40px;font-weight:800;letter-spacing:-1px;line-height:1.1;margin:4px 0}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:15px}
+.kv b{white-space:nowrap}
+.kv.sum{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-weight:700;color:var(--c)}
+.profit{font-size:30px;font-weight:800;margin:2px 0 10px}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.sw{position:relative;width:52px;height:32px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;min-height:0;z-index:1}
+.sw span{position:absolute;inset:0;background:#cfd5df;border-radius:99px;transition:.2s}
+.sw span:after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px #0003}
+.sw input:checked+span{background:var(--ok)}.sw input:checked+span:after{transform:translateX(20px)}
+.view{display:none}.view.on{display:block}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin:2px 0 14px}
+.topbar h1{margin:0;font-size:26px}
+.hist{display:flex;gap:10px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.hist:first-child{border-top:0}
+.hist .tx{flex:1}.hist b{display:block}.hist span{font-size:13px;color:var(--mut)}
+.mat{width:100%;border-collapse:collapse;font-size:15px}
+.mat td{padding:9px 0;border-top:1px solid var(--line);vertical-align:top}
+.mat td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:10px}
+.mat .g td{text-align:left!important;font-weight:700!important;border-top:0;padding-top:16px;font-size:13px;font-weight:700;color:var(--c)}
+.logoBox{display:flex;align-items:center;gap:14px}
+.logoBox .pv{width:84px;height:84px;border-radius:16px;border:1.5px dashed var(--line);display:grid;place-items:center;overflow:hidden;background:#fff;flex:none;color:var(--mut);font-size:12px;text-align:center}
+.logoBox .pv img{width:100%;height:100%;object-fit:contain}
+.svc{border-top:1px solid var(--line);padding:10px 0}
+.svc summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;min-height:44px}
+.svc summary::-webkit-details-marker{display:none}
+.svc summary .tx{flex:1;font-size:15px}
+.svc summary .tx span{display:block;color:var(--mut);font-size:12px}
+.svc summary input{width:110px;flex:none;text-align:right}
+.matrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.2fr) 40px;gap:6px;margin-top:6px;align-items:center}
+.matrow input{padding:9px 8px;font-size:15px;min-height:42px}
+.cath{margin:18px 0 4px;font-size:13px;font-weight:800;color:var(--c)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-150%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:99;transition:.3s;max-width:90vw}
+#toast.on{transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:#0008;z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet .topbar h1{font-size:21px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+.tabs button{flex:none;border:0;background:#fff;border-radius:99px;padding:10px 16px;font-weight:600;min-height:44px;color:var(--mut)}
+.tabs button.on{background:var(--c);color:#fff}
+.chk{display:flex;gap:8px;flex-wrap:wrap}.chk label{margin:0;display:flex;align-items:center;gap:8px;background:var(--bg);color:var(--ink);padding:10px 14px;border-radius:12px;font-size:15px;min-height:44px;border:1.5px solid transparent}.chk label:has(input:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}.chk input{width:20px;height:20px;min-height:0;appearance:auto;accent-color:var(--c)}
+.req:after{content:" *";color:var(--bad)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div id="hLogo" class="logo ph">O</div>
+  <div class="nm"><b id="hName">Sua Empresa</b><small>Orçamentos</small></div>
+  <button class="hb" id="bHist" aria-label="Histórico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
+  <button class="hb" id="bSet" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<main>
+<!-- FORMULÁRIO -->
+<section class="view on" id="vForm">
+  <div class="card">
+    <h2><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i>Dados do cliente</h2>
+    <label for="fCli" class="req">Nome do cliente</label>
+    <input id="fCli" placeholder="Ex.: Maria Silva" autocomplete="off">
+    <label for="fWa">WhatsApp</label>
+    <input id="fWa" type="tel" inputmode="tel" placeholder="(00) 00000-0000" autocomplete="off">
+    <label for="fEnd">Endereço da obra</label>
+    <input id="fEnd" placeholder="Bairro, rua..." autocomplete="off">
+  </div>
+
+  <div class="card">
+    <h2><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></i>Serviços</h2>
+    <div class="seg"><button id="tCat" class="on">Catálogo</button><button id="tAv">Item avulso</button></div>
+    <div id="boxCat">
+      <label for="fSvc">Selecione o serviço</label>
+      <select id="fSvc"></select>
+      <div class="chapa" id="boxChapa">
+        <div class="t">Tamanho da chapa drywall</div>
+        <label><input type="radio" name="chapa" id="ch240" value="2.88" checked><span>1,20 × 2,40<small>Padrão (2,88 m²)</small></span></label>
+        <label><input type="radio" name="chapa" id="ch180" value="2.16"><span>1,20 × 1,80<small>Menor (2,16 m²)</small></span></label>
+      </div>
+    </div>
+    <div id="boxAv" hidden>
+      <label for="fAvN">Descrição do item</label>
+      <input id="fAvN" placeholder="Ex.: Pintura do forro" autocomplete="off">
+    </div>
+    <div class="row">
+      <div><label for="fQ">Metragem / quantidade</label><input id="fQ" inputmode="decimal" placeholder="0"></div>
+      <div><label for="fUn">Unidade</label><select id="fUn"><option>m²</option><option>m</option><option>un</option></select></div>
+    </div>
+    <label for="fP">Preço por unidade <span id="pHint" style="font-weight:400"></span></label>
+    <input id="fP" inputmode="decimal" placeholder="Usar preço da tabela">
+    <p class="hint" id="pHint2">Deixe vazio para usar o preço da sua tabela.</p>
+    <button class="btn" id="bAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Adicionar</span></button>
+
+    <div class="items">
+      <div class="hd"><b>Itens do orçamento</b><span class="pill" id="pill">0 itens</span></div>
+      <div id="list"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></i>Seus gastos (só você vê)</h2>
+    <label for="fGas">Gastos da obra (opcional)</label>
+    <input id="fGas" inputmode="decimal" placeholder="0,00">
+    <p class="hint">Não aparece para o cliente. É descontado da venda para mostrar o seu lucro real (ajudante, transporte, material adicional).</p>
+  </div>
+
+  <button class="btn pri" id="bCalc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg>Calcular total</button>
+</section>
+
+<!-- RESULTADO -->
+<section class="view" id="vRes">
+  <div class="topbar"><h1>Resultado</h1><span class="pill" id="rNum"></span></div>
+  <div class="total"><small>Total a cobrar</small><div class="big" id="rTot">R$ 0,00</div><small id="rCli"></small></div>
+  <button class="btn ghost" id="bMat" style="margin:0 0 14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/></svg>Ver lista de materiais</button>
+  <div class="card">
+    <label style="margin:0">Lucro líquido</label>
+    <div class="profit" id="rLuc">R$ 0,00</div>
+    <div class="kv"><span>Venda (itens)</span><b id="rSub"></b></div>
+    <div class="kv"><span>Desconto</span><b id="rDes" style="color:var(--bad)"></b></div>
+    <div class="kv"><span>Seus gastos</span><b id="rGas" style="color:var(--bad)"></b></div>
+    <div class="kv sum"><span>Saldo final</span><b id="rSal"></b></div>
+  </div>
+  <div class="card">
+    <label for="fDes">Aplicar desconto (R$)</label>
+    <input id="fDes" inputmode="decimal" placeholder="0,00">
+    <label for="fObs">Observações</label>
+    <textarea id="fObs"></textarea>
+  </div>
+  <div class="card">
+    <h2>Forma de pagamento</h2>
+    <div class="chk"><label><input type="checkbox" id="pPix"> Pix</label><label><input type="checkbox" id="pDin"> Dinheiro</label><label><input type="checkbox" id="pCar"> Cartão</label></div>
+    <div id="boxParc" hidden><label for="pParc">Parcelamento no cartão</label><select id="pParc"><option value="1">Sem parcelamento (à vista no cartão)</option><option value="2">Em até 2x</option><option value="3">Em até 3x</option><option value="4">Em até 4x</option><option value="5">Em até 5x</option><option value="6">Em até 6x</option><option value="7">Em até 7x</option><option value="8">Em até 8x</option><option value="9">Em até 9x</option><option value="10">Em até 10x</option><option value="11">Em até 11x</option><option value="12">Em até 12x</option></select></div>
+    <p class="hint">Pix e dinheiro já vêm marcados. Cartão e parcelamento só aparecem para o cliente se você marcar.</p>
+  </div>
+  <div class="card" style="background:var(--ink);color:#fff">
+    <div class="tog"><span>Mostrar metragens no PDF e na mensagem</span><label class="sw" style="margin:0"><input type="checkbox" id="fMet" checked><span></span></label></div>
+    <button class="btn wa" id="bWa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>Enviar no WhatsApp</button>
+    <button class="btn ghost" id="bPdf" style="background:#ffffff14;color:#fff;border-color:#ffffff30"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 18h4"/></svg>Gerar PDF</button>
+    <button class="btn ghost" id="bCopy" style="background:#ffffff14;color:#fff;border-color:#ffffff30"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Compartilhar texto</button>
+    <button class="btn pri" id="bBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Voltar e editar</button>
+    <button class="btn ghost" id="bNew" style="background:#ffffff14;color:#fff;border-color:#ffffff30"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Fazer novo orçamento</button>
+  </div>
+</section>
+
+<!-- HISTÓRICO -->
+<section class="view" id="vHist">
+  <div class="topbar"><h1>Histórico</h1><button class="ib" id="bHistX" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <input id="hSearch" placeholder="Buscar cliente..." style="margin-bottom:14px">
+  <div class="card" id="hList"></div>
+</section>
+
+<!-- CONFIGURAÇÕES -->
+<section class="view" id="vSet">
+  <div class="topbar"><h1>Configurações</h1><button class="ib" id="bSetX" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="tabs" id="sTabs"><button class="on" data-t="sEmp">Minha empresa</button><button data-t="sPre">Preços e materiais</button><button data-t="sMsg">Mensagem e PDF</button><button data-t="sBak">Backup</button></div>
+
+  <div id="sEmp">
+    <div class="card">
+      <h2>Sua marca</h2>
+      <div class="logoBox">
+        <div class="pv" id="sLogoPv">Sem logo</div>
+        <div style="flex:1">
+          <label for="sLogo" class="btn ghost" style="margin:0;color:var(--ink)">Escolher logo</label>
+          <input type="file" id="sLogo" accept="image/*" hidden>
+          <button class="btn red" id="sLogoDel" style="margin-top:8px;min-height:44px;padding:8px">Remover logo</button>
+        </div>
+      </div>
+      <label for="sNome" class="req">Nome da empresa</label><input id="sNome" placeholder="Ex.: Ítalo Gesso & Drywall">
+      <label for="sSlogan">Frase abaixo do nome</label><input id="sSlogan">
+      <label for="sCor">Cor da marca</label><input id="sCor" type="color" style="padding:4px;height:52px">
+    </div>
+    <div class="card">
+      <h2>Contato (vai no PDF e na mensagem)</h2>
+      <label for="sTel">Telefone / WhatsApp</label><input id="sTel" type="tel" inputmode="tel">
+      <label for="sDoc">CNPJ ou CPF</label><input id="sDoc">
+      <label for="sEndE">Endereço / cidade</label><input id="sEndE">
+      <label for="sInsta">Instagram</label><input id="sInsta" placeholder="@suaempresa">
+      <label for="sEmail">E-mail</label><input id="sEmail" type="email" inputmode="email">
+    </div>
+  </div>
+
+  <div id="sPre" hidden>
+    <div class="card">
+      <h2>Sua tabela de preços</h2>
+      <p class="hint" style="margin-top:-6px">Preço por unidade de cada serviço. Toque no nome para ajustar os materiais.</p>
+      <label for="sPerda">Perda de material (%)</label><input id="sPerda" inputmode="decimal">
+      <div id="sSvcs"></div>
+    </div>
+    <div class="card">
+      <h2>Novo serviço salvo</h2>
+      <label for="nNome">Nome</label><input id="nNome" placeholder="Ex.: Forro Drywall com Tabica">
+      <div class="row3">
+        <div><label for="nCat">Grupo</label><select id="nCat"></select></div>
+        <div><label for="nUn">Unidade</label><select id="nUn"><option>m²</option><option>m</option><option>un</option></select></div>
+        <div><label for="nPre">Preço</label><input id="nPre" inputmode="decimal" placeholder="0,00"></div>
+      </div>
+      <div class="tog" style="margin-top:12px"><span>Usa chapa drywall?</span><label class="sw" style="margin:0"><input type="checkbox" id="nCh"><span></span></label></div>
+      <button class="btn pri" id="nAdd">Salvar serviço</button>
+    </div>
+  </div>
+
+  <div id="sMsg" hidden>
+    <div class="card">
+      <h2>Mensagem do WhatsApp</h2>
+      <textarea id="sMsgT" style="min-height:280px;font-size:15px"></textarea>
+      <p class="hint">Códigos que viram texto: {cliente} (primeiro nome) {cliente_completo} {empresa} {numero} {itens} {total} {desconto} {observacoes} {validade} {pagamento} {telefone} {endereco} {data}</p>
+      <button class="btn ghost" id="sMsgReset">Restaurar mensagem padrão</button>
+    </div>
+    <div class="card">
+      <h2>Padrões do orçamento</h2>
+      <label for="sObs">Observação padrão</label><textarea id="sObs"></textarea>
+      <label for="sVal">Validade (dias)</label><input id="sVal" inputmode="numeric">
+      <label>Formas de pagamento que já vêm marcadas</label>
+      <div class="chk"><label><input type="checkbox" id="dPix"> Pix</label><label><input type="checkbox" id="dDin"> Dinheiro</label><label><input type="checkbox" id="dCar"> Cartão</label></div>
+      <label for="sPag">Texto extra de pagamento (opcional)</label><textarea id="sPag" placeholder="Ex.: Chave Pix: CNPJ 00.000.000/0001-00" style="min-height:60px"></textarea>
+      <div class="tog" style="margin-top:14px"><span>Marca d'água com a sua logo no PDF</span><label class="sw" style="margin:0"><input type="checkbox" id="sWm"><span></span></label></div>
+    </div>
+  </div>
+
+  <div id="sBak" hidden>
+    <div class="card">
+      <h2>Backup dos seus dados</h2>
+      <p class="hint" style="margin-top:-6px">Os orçamentos ficam guardados só neste aparelho. Faça um backup de vez em quando ou antes de trocar de celular.</p>
+      <button class="btn pri" id="bExp">Salvar backup</button>
+      <label for="bImp" class="btn ghost" style="color:var(--ink)">Restaurar backup</label>
+      <input type="file" id="bImp" accept=".json,application/json" hidden>
+    </div>
+    <div class="card">
+      <h2>Instalar no iPhone</h2>
+      <p style="margin:0">Abra este app no <b>Safari</b>, toque em <b>Compartilhar</b> (quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>. Depois disso ele abre como um aplicativo e funciona sem internet.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- MATERIAIS -->
+<div class="modal" id="mMat"><div class="sheet">
+  <div class="topbar"><h1>Lista de materiais</h1><button class="ib" id="bMatX" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="card"><table class="mat" id="matT"></table></div>
+  <p class="hint">Estimativa com base nos consumos da sua tabela, já com a perda configurada. Confira antes de comprar.</p>
+  <button class="btn wa" id="bMatWa">Enviar lista no WhatsApp</button>
+  <button class="btn ghost" id="bMatCopy">Copiar lista</button>
+</div></div>
+
+<div id="toast"></div>
+
+<script src="data.js"></script>
+<script src="vendor/jspdf.min.js"></script>
+<script src="vendor/autotable.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
