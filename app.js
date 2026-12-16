@@ -52,11 +52,25 @@ function brand() {
 }
 
 // ---------- formulário ----------
+const recent = () => (S.recent || []).map(id => SV.find(s => s.id === id)).filter(Boolean);
 function fillSvcSelect() {
-  $('fSvc').innerHTML = CATS.map((c, i) => {
-    const l = SV.filter(s => s.cat === i);
-    return l.length ? `<optgroup label="${esc(c)}">${l.map(s => `<option value="${s.id}">${esc(s.nome)}</option>`).join('')}</optgroup>` : '';
-  }).join('');
+  const v = $('fSvc').value, r = recent();
+  $('fSvc').innerHTML = (r.length ? `<optgroup label="⭐ Usados recentemente">${r.map(s => `<option value="${s.id}">${esc(s.nome)}</option>`).join('')}</optgroup>` : '') +
+    CATS.map((c, i) => {
+      const l = SV.filter(s => s.cat === i);
+      return l.length ? `<optgroup label="${esc(c)}">${l.map(s => `<option value="${s.id}">${esc(s.nome)}</option>`).join('')}</optgroup>` : '';
+    }).join('');
+  if (v && SV.some(s => s.id === v)) $('fSvc').value = v;
+  renderRecent();
+}
+function renderRecent() {
+  const r = recent(), cur = $('fSvc').value;
+  $('boxRec').hidden = !r.length;
+  $('recList').innerHTML = r.map(s => `<button type="button" class="${s.id === cur ? 'on' : ''}" data-r="${s.id}">${esc(s.nome)}</button>`).join('');
+}
+function pushRecent(id) {
+  S.recent = [id, ...(S.recent || []).filter(x => x !== id)].slice(0, 6);
+  saveS(); fillSvcSelect();
 }
 const curSvc = () => SV.find(s => s.id === $('fSvc').value);
 function onSvc() {
@@ -89,6 +103,7 @@ function addItem() {
     const s = curSvc(), pm = $('fP').value.trim();
     it = { sid: s.id, nome: s.nome, q, un: $('fUn').value, preco: pm ? num(pm) : s.preco };
     if (s.chapa) it.ch = $('ch180').checked ? 2.16 : 2.88;
+    pushRecent(s.id);
   }
   if (editIdx >= 0) { Q.itens.splice(editIdx, 0, it); toast('Item atualizado!'); }
   else { Q.itens.push(it); toast('Item adicionado!'); }
@@ -401,7 +416,12 @@ function newQuote() { Q = blank(); saveQ(); resetItemForm(); writeForm(); show('
 // ---------- eventos ----------
 $('tCat').onclick = () => setMode(false);
 $('tAv').onclick = () => setMode(true);
-$('fSvc').onchange = onSvc;
+$('fSvc').onchange = () => { onSvc(); renderRecent(); };
+$('recList').onclick = ev => {
+  const b = ev.target.closest('[data-r]'); if (!b) return;
+  $('fSvc').value = b.dataset.r; onSvc(); renderRecent();
+  $('fQ').focus();
+};
 $('bAdd').onclick = addItem;
 $('list').onclick = ev => {
   const b = ev.target.closest('button'); if (!b) return;
