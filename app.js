@@ -25,8 +25,8 @@ let SV = load(K.svc, null) || clone(DEFAULT_SERVICES);
 let H = load(K.hist, []);
 const blank = () => ({ id: uid(), num: 0, data: today(), cli: '', wa: '', end: '', itens: [], gas: 0, des: 0, obs: S.obs, met: true, pay: Object.assign(clone(S.pay), { parc: 1 }) });
 let Q = load(K.draft, null) || blank();
-let editIdx = -1, avulso = false, mode = 'cat', editAmb = '', editMids = null;
-const APPV = '1.6';
+let editIdx = -1, avulso = false, mode = 'cat', editAmb = '';
+const APPV = '1.5';
 const saveS = () => save(K.set, S), saveSV = () => save(K.svc, SV), saveQ = () => save(K.draft, Q), saveH = () => save(K.hist, H);
 
 // ---------- marca ----------
@@ -85,14 +85,14 @@ function setMode(m) {
   mode = m; const av = avulso = m === 'av';
   $('tCat').classList.toggle('on', m === 'cat'); $('tAv').classList.toggle('on', av); $('tMed').classList.toggle('on', m === 'med');
   $('boxCat').hidden = av; $('boxAv').hidden = !av; $('boxMed').hidden = m !== 'med';
-  if (m === 'med') { renderMed(); syncMedQty(); } else if (editIdx < 0) $('bAdd').querySelector('span').textContent = 'Adicionar';
+  if (m === 'med') { renderMed(); syncMedQty(); }
   $('fP').placeholder = av ? '0,00' : 'Usar preço da tabela';
   $('pHint2').hidden = av; $('pHint').hidden = av;
   if (!av) onSvc();
 }
 function resetItemForm() {
   $('fQ').value = ''; $('fP').value = ''; $('fAvN').value = '';
-  editIdx = -1; editAmb = ''; editMids = null; $('bAdd').querySelector('span').textContent = 'Adicionar';
+  editIdx = -1; editAmb = ''; $('bAdd').querySelector('span').textContent = 'Adicionar';
 }
 function addItem() {
   const q = num($('fQ').value);
@@ -109,42 +109,15 @@ function addItem() {
     if (mode === 'med') {
       const sel = medRows().filter(r => r.sel);
       if (!sel.length) { toast('Marque pelo menos uma medida'); return; }
-      const moved = sel.filter(r => r.uso);
-      sel.forEach(detachRow);
+      it.amb = sel.map(r => r.nome).join(', ');
       sel.forEach(r => { r.sel = false; r.uso = s.nome; });
-      it.mids = sel.map(r => r.id); it.amb = sel.map(r => r.nome).join(', ');
-      pushRecent(s.id);
-      // junta com um item igual (mesmo serviço, chapa e preço) que já veio das medidas
-      const same = editIdx < 0 && Q.itens.find(i => i.mids && i.sid === it.sid && i.ch === it.ch && i.preco === it.preco && i.un === it.un);
-      if (same) { same.q = r2(same.q + it.q); same.mids.push(...it.mids); same.amb = same.amb ? same.amb + ', ' + it.amb : it.amb; }
-      else if (editIdx >= 0) Q.itens.splice(editIdx, 0, it); else Q.itens.push(it);
-      toast(moved.length ? `${moved.length} medida${moved.length > 1 ? 's trocadas' : ' trocada'} para ${s.nome}` : 'Item adicionado!');
-      resetItemForm(); saveQ(); renderList(); renderMed(); syncMedQty();
-      return;
-    } else { if (editAmb) it.amb = editAmb; if (editMids) it.mids = editMids; }
+    } else if (editAmb) it.amb = editAmb;
     pushRecent(s.id);
   }
   if (editIdx >= 0) { Q.itens.splice(editIdx, 0, it); toast('Item atualizado!'); }
   else { Q.itens.push(it); toast('Item adicionado!'); }
   resetItemForm(); saveQ(); renderList();
   if (mode === 'med') { renderMed(); syncMedQty(); }
-}
-// tira uma medida do item onde ela estava (para trocar de serviço)
-function detachRow(r) {
-  if (!r.uso) return;
-  const k = Q.itens.findIndex(i => i.mids ? i.mids.includes(r.id) : (i.amb || '').split(', ').includes(r.nome) && i.nome === r.uso);
-  if (k < 0) return;
-  const i = Q.itens[k];
-  i.q = r2(i.q - r.q);
-  if (i.mids) i.mids = i.mids.filter(x => x !== r.id);
-  const names = (i.amb || '').split(', ').filter(Boolean), p = names.indexOf(r.nome);
-  if (p >= 0) names.splice(p, 1);
-  i.amb = names.join(', ');
-  if (i.q <= 0.004 || (i.mids && !i.mids.length)) { Q.itens.splice(k, 1); if (editIdx > k) editIdx--; }
-}
-function freeRows(it) {
-  if (!it || !Q.med) return;
-  Q.med.rows.forEach(r => { if (it.mids ? it.mids.includes(r.id) : (it.amb || '').split(', ').includes(r.nome) && r.uso === it.nome) r.uso = ''; });
 }
 function renderList() {
   const L = Q.itens;
@@ -163,7 +136,7 @@ function editItem(k) {
     if (it.ch) { $('ch180').checked = it.ch === 2.16; $('ch240').checked = it.ch !== 2.16; }
   } else { setMode(true); $('fAvN').value = it.nome; $('fP').value = fq(it.preco); }
   $('fUn').value = it.un; $('fQ').value = fq(it.q);
-  editIdx = k; editAmb = it.amb || ''; editMids = it.mids || null; $('bAdd').querySelector('span').textContent = 'Salvar alteração';
+  editIdx = k; editAmb = it.amb || ''; $('bAdd').querySelector('span').textContent = 'Salvar alteração';
   saveQ(); renderList();
   $('fSvc').closest('.card').scrollIntoView({ behavior: 'smooth' });
 }
@@ -194,21 +167,17 @@ function parseMeasures(txt) {
     if (!(q > 0)) return;
     let nome = l.slice(0, first).replace(/[\s:=–-]+$/, '').trim();
     if (!nome) nome = 'Medida ' + (out.length + 1);
-    out.push({ id: uid(), nome: nome.charAt(0).toUpperCase() + nome.slice(1), det: det.join(' + '), q: Math.round(q * 100) / 100, un, sel: false, uso: '' });
+    out.push({ nome: nome.charAt(0).toUpperCase() + nome.slice(1), det: det.join(' + '), q: Math.round(q * 100) / 100, un, sel: false, uso: '' });
   });
   return out;
 }
-const medRows = () => { const R = (Q.med = Q.med || { txt: '', rows: [] }).rows; R.forEach(r => { if (!r.id) r.id = uid(); }); return R; };
+const medRows = () => (Q.med = Q.med || { txt: '', rows: [] }).rows;
 function renderMed() {
   const R = medRows();
   $('mTxt').value = Q.med.txt || '';
   $('mBox').hidden = !R.length;
   $('mRows').innerHTML = R.map((r, i) => `<div class="mr${r.uso ? ' used' : ''}"><input type="checkbox" data-mi="${i}" ${r.sel ? 'checked' : ''} aria-label="${esc(r.nome)}"><div class="tx" data-mt="${i}"><b>${esc(r.nome)}</b><small>${esc(r.det)}${r.uso ? ` · <i>✓ ${esc(r.uso)}</i>` : ''}</small></div><input class="mq" data-mq="${i}" inputmode="decimal" value="${fq(r.q)}" aria-label="Metragem"><span class="u">${esc(r.un)}</span></div>`).join('');
   const sel = R.filter(r => r.sel), tot = sel.reduce((a, r) => a + r.q, 0);
-  const mv = sel.filter(r => r.uso), from = [...new Set(mv.map(r => r.uso))];
-  $('mMove').hidden = !mv.length;
-  $('mMove').textContent = mv.length ? `${mv.length} medida${mv.length > 1 ? 's' : ''} já ${mv.length > 1 ? 'estão' : 'está'} em ${from.join(' e ')}. Ao adicionar, ${mv.length > 1 ? 'elas saem' : 'ela sai'} de lá e ${mv.length > 1 ? 'vão' : 'vai'} para o serviço escolhido abaixo.` : '';
-  if (editIdx < 0) $('bAdd').querySelector('span').textContent = mv.length ? 'Trocar para este serviço' : 'Adicionar';
   $('mSum').textContent = sel.length ? `${sel.length} selecionada${sel.length > 1 ? 's' : ''} · ${fq(tot)} ${sel[0].un}` : '0 selecionadas';
 }
 function syncMedQty() {
@@ -543,7 +512,7 @@ $('tMed').onclick = () => setMode('med');
 $('mRead').onclick = () => {
   const t = $('mTxt').value, R = parseMeasures(t);
   if (!R.length) { toast('Não encontrei medidas nesse texto'); return; }
-  const old = medRows(); R.forEach(r => { const o = old.find(x => x.nome === r.nome && x.det === r.det); if (o) { r.uso = o.uso; r.id = o.id || r.id; } });
+  const old = medRows(); R.forEach(r => { const o = old.find(x => x.nome === r.nome && x.det === r.det); if (o) r.uso = o.uso; });
   Q.med = { txt: t, rows: R }; saveQ(); renderMed(); syncMedQty();
   toast(`${R.length} medida${R.length > 1 ? 's' : ''} encontrada${R.length > 1 ? 's' : ''}`);
 };
@@ -571,7 +540,7 @@ $('bAdd').onclick = addItem;
 $('list').onclick = ev => {
   const b = ev.target.closest('button'); if (!b) return;
   if (b.dataset.e != null) editItem(+b.dataset.e);
-  if (b.dataset.d != null && confirm('Excluir este item?')) { freeRows(Q.itens.splice(+b.dataset.d, 1)[0]); saveQ(); renderList(); if (mode === 'med') renderMed(); }
+  if (b.dataset.d != null && confirm('Excluir este item?')) { Q.itens.splice(+b.dataset.d, 1); saveQ(); renderList(); }
 };
 ['fCli', 'fWa', 'fEnd', 'fGas'].forEach(i => $(i).addEventListener('input', () => { readForm(); saveQ(); }));
 $('bCalc').onclick = calc;
