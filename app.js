@@ -26,7 +26,7 @@ let H = load(K.hist, []);
 const blank = () => ({ id: uid(), num: 0, data: today(), cli: '', wa: '', end: '', itens: [], gas: 0, des: 0, obs: S.obs, met: true, pay: Object.assign(clone(S.pay), { parc: 1 }) });
 let Q = load(K.draft, null) || blank();
 let editIdx = -1, avulso = false, mode = 'cat', editAmb = '';
-const APPV = '1.3';
+const APPV = '1.5';
 const saveS = () => save(K.set, S), saveSV = () => save(K.svc, SV), saveQ = () => save(K.draft, Q), saveH = () => save(K.hist, H);
 
 // ---------- marca ----------
@@ -225,6 +225,7 @@ function persist() {
   c.total = total(); c.ts = Date.now();
   if (i >= 0) H[i] = c; else H.unshift(c);
   saveH();
+  schedulePdf();
 }
 
 // ---------- mensagem ----------
@@ -298,14 +299,14 @@ async function makePdf() {
   const wm = () => {
     if (!S.marcaDagua || !logo) return;
     doc.saveGraphicsState(); doc.setGState(new doc.GState({ opacity: 0.06 }));
-    doc.addImage(logo, fmtImg, 45, 95, 120, 120); doc.restoreGraphicsState();
+    doc.addImage(logo, fmtImg, 45, 95, 120, 120, 'logo', 'FAST'); doc.restoreGraphicsState();
   };
   wm();
   // cabeçalho
   doc.setFillColor(...C); doc.rect(0, 0, W, 42, 'F');
   doc.setFillColor(...gold); doc.rect(0, 42, W, 1.2, 'F');
   let x = 14;
-  if (logo) { doc.addImage(logo, fmtImg, 12, 6, 30, 30); x = 47; }
+  if (logo) { doc.addImage(logo, fmtImg, 12, 6, 30, 30, 'logo', 'FAST'); x = 47; }
   doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(19);
   doc.text(e.nome || 'Orçamento', x, 17);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
@@ -377,19 +378,53 @@ async function makePdf() {
   }
   return doc;
 }
+// PDF pronto de antemão: o iPhone só abre a tela de compartilhar logo após o toque
+let pdfCache = null, pdfTimer = 0;
+const pdfName = () => `Orcamento-${docNum()}-${(Q.cli || 'cliente').replace(/[^\w]+/g, '_')}.pdf`;
+const pdfSig = () => JSON.stringify([Q, S.empresa, S.pay, S.pagamento, S.marcaDagua, S.validade]);
+async function buildPdf() {
+  const k = pdfSig(), doc = await makePdf();
+  const file = new File([doc.output('blob')], pdfName(), { type: 'application/pdf' });
+  pdfCache = { k, file }; return file;
+}
+function schedulePdf() { clearTimeout(pdfTimer); pdfTimer = setTimeout(() => buildPdf().catch(() => {}), 350); }
+const readyPdf = () => pdfCache && pdfCache.k === pdfSig() ? pdfCache.file : null;
+const canShareFile = f => !!(navigator.canShare && navigator.canShare({ files: [f] }));
+function download(file) {
+  const u = URL.createObjectURL(file), a = document.createElement('a');
+  a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
 async function sharePdf() {
   try {
-    toast('Gerando PDF...');
-    const doc = await makePdf();
-    const name = `Orcamento-${docNum()}-${(Q.cli || 'cliente').replace(/[^\w]+/g, '_')}.pdf`;
-    const blob = doc.output('blob'), file = new File([blob], name, { type: 'application/pdf' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    let file = readyPdf();
+    if (!file) { toast('Gerando PDF...'); file = await buildPdf(); }
+    if (canShareFile(file)) {
+      try { await navigator.share({ files: [file], title: file.name }); return; }
+      catch (e) { if (e.name === 'AbortError') return; if (e.name === 'NotAllowedError') { toast('PDF pronto! Toque de novo'); return; } }
     }
-    const u = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    download(file);
   } catch (e) { console.error(e); toast('Erro ao gerar o PDF'); }
+}
+async function shareAll() {
+  const msg = message();
+  try { navigator.clipboard.writeText(msg).catch(() => {}); } catch {}
+  try {
+    let file = readyPdf();
+    if (!file) { toast('Preparando o orçamento...'); file = await buildPdf(); }
+    if (canShareFile(file)) {
+      try {
+        await navigator.share({ files: [file], text: msg });
+        toast('Se a mensagem não foi junto, é só colar no WhatsApp');
+        return;
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+        if (e.name === 'NotAllowedError') { toast('Orçamento pronto! Toque de novo'); return; }
+      }
+    }
+    // computador ou navegador sem compartilhamento de arquivo: baixa o PDF e abre o WhatsApp com o texto
+    download(file); openUrl(waLink(msg, Q.wa));
+  } catch (e) { console.error(e); toast('Erro ao preparar o orçamento'); }
 }
 
 // ---------- histórico ----------
@@ -530,6 +565,7 @@ $('bCopy').onclick = async () => {
   copy(t);
 };
 $('bPdf').onclick = sharePdf;
+$('bAll').onclick = shareAll;
 $('bBack').onclick = () => { show('vForm'); };
 $('bNew').onclick = () => { if (confirm('Começar um novo orçamento? Este já está salvo no histórico.')) newQuote(); };
 $('bMat').onclick = showMat;
@@ -543,7 +579,7 @@ $('hSearch').oninput = renderHist;
 $('hList').onclick = ev => {
   const b = ev.target.closest('button'); if (!b) return;
   const h = H.find(x => x.id === (b.dataset.o || b.dataset.c || b.dataset.x)); if (!h) return;
-  if (b.dataset.o) { Q = clone(h); saveQ(); resetItemForm(); writeForm(); $('fDes').value = Q.des ? fq(Q.des) : ''; $('fObs').value = Q.obs ?? ''; $('fMet').checked = Q.met !== false; renderPay(); renderRes(); show('vRes'); }
+  if (b.dataset.o) { Q = clone(h); saveQ(); resetItemForm(); writeForm(); $('fDes').value = Q.des ? fq(Q.des) : ''; $('fObs').value = Q.obs ?? ''; $('fMet').checked = Q.met !== false; renderPay(); renderRes(); show('vRes'); schedulePdf(); }
   if (b.dataset.c) { Q = Object.assign(clone(h), { id: uid(), num: 0, data: today() }); Q.pay = Q.pay || clone(S.pay); saveQ(); resetItemForm(); writeForm(); show('vForm'); toast('Cópia criada, edite e calcule'); }
   if (b.dataset.x && confirm(`Excluir o orçamento de ${h.cli}?`)) { H = H.filter(x => x !== h); saveH(); renderHist(); }
 };
