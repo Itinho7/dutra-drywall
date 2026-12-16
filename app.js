@@ -26,7 +26,7 @@ let H = load(K.hist, []);
 const blank = () => ({ id: uid(), num: 0, data: today(), cli: '', wa: '', end: '', itens: [], gas: 0, des: 0, obs: S.obs, met: true, pay: Object.assign(clone(S.pay), { parc: 1 }) });
 let Q = load(K.draft, null) || blank();
 let editIdx = -1, avulso = false, mode = 'cat', editAmb = '';
-const APPV = '1.3';
+const APPV = '1.4';
 const saveS = () => save(K.set, S), saveSV = () => save(K.svc, SV), saveQ = () => save(K.draft, Q), saveH = () => save(K.hist, H);
 
 // ---------- marca ----------
@@ -53,10 +53,14 @@ function brand() {
 }
 
 // ---------- formulário ----------
-const recent = () => (S.recent || []).map(id => SV.find(s => s.id === id)).filter(Boolean);
+const FAV = ['d2', 'd1', 'd5'];
+function recent() {
+  const ids = [...new Set([...(S.recent || []), ...H.flatMap(h => h.itens.map(i => i.sid)).filter(Boolean), ...FAV])].slice(0, 6);
+  return ids.map(id => SV.find(s => s.id === id)).filter(Boolean);
+}
 function fillSvcSelect() {
   const v = $('fSvc').value, r = recent();
-  $('fSvc').innerHTML = (r.length ? `<optgroup label="⭐ Usados recentemente">${r.map(s => `<option value="${s.id}">${esc(s.nome)}</option>`).join('')}</optgroup>` : '') +
+  $('fSvc').innerHTML = (r.length ? `<optgroup label="⭐ Mais usados">${r.map(s => `<option value="${s.id}">${esc(s.nome)}</option>`).join('')}</optgroup>` : '') +
     CATS.map((c, i) => {
       const l = SV.filter(s => s.cat === i);
       return l.length ? `<optgroup label="${esc(c)}">${l.map(s => `<option value="${s.id}">${esc(s.nome)}</option>`).join('')}</optgroup>` : '';
