@@ -113,6 +113,8 @@ textarea{min-height:90px;resize:vertical}
 .chk{display:flex;gap:8px;flex-wrap:wrap}.chk label{margin:0;display:flex;align-items:center;gap:8px;background:var(--bg);color:var(--ink);padding:10px 14px;border-radius:12px;font-size:15px;min-height:44px;border:1.5px solid transparent}.chk label:has(input:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}.chk input{width:20px;height:20px;min-height:0;appearance:auto;accent-color:var(--c)}
 .rec{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}.rec button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:600;min-height:44px;text-align:left;color:var(--ink)}.rec button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
 #boxRec+label{margin-top:14px}
+.resume{border:2px solid #e3c26f;background:#fffaf0}
+.mAct button.pri{background:var(--c);color:#fff;border-color:var(--c)}
 .seg3{grid-template-columns:1fr 1fr 1fr}
 .mr{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .mr>input[type=checkbox]{width:24px;height:24px;min-height:0;appearance:auto;accent-color:var(--c);flex:none}
@@ -139,6 +141,12 @@ textarea{min-height:90px;resize:vertical}
 <main>
 <!-- FORMULÁRIO -->
 <section class="view on" id="vForm">
+  <div class="card resume" id="resume" hidden>
+    <b>Orçamento não terminado</b>
+    <p id="resTx" style="margin:4px 0 0;color:var(--mut);font-size:14px"></p>
+    <div class="mAct"><button type="button" id="rCont">Continuar este</button><button type="button" id="rNew" class="pri">Começar novo</button></div>
+  </div>
+  <button class="btn ghost" id="bNewTop" style="margin:0 0 14px;min-height:46px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Novo orçamento</button>
   <div class="card">
     <h2><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></i>Dados do cliente</h2>
     <label for="fCli" class="req">Nome do cliente</label>

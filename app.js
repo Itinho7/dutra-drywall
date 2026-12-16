@@ -26,7 +26,7 @@ let H = load(K.hist, []);
 const blank = () => ({ id: uid(), num: 0, data: today(), cli: '', wa: '', end: '', itens: [], gas: 0, des: 0, obs: S.obs, met: true, pay: Object.assign(clone(S.pay), { parc: 1 }) });
 let Q = load(K.draft, null) || blank();
 let editIdx = -1, avulso = false, mode = 'cat', editAmb = '';
-const APPV = '1.5';
+const APPV = '1.7';
 const saveS = () => save(K.set, S), saveSV = () => save(K.svc, SV), saveQ = () => save(K.draft, Q), saveH = () => save(K.hist, H);
 
 // ---------- marca ----------
@@ -503,7 +503,20 @@ function show(v) {
   document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === v));
   scrollTo(0, 0);
 }
-function newQuote() { Q = blank(); saveQ(); resetItemForm(); writeForm(); show('vForm'); }
+function newQuote() { Q = blank(); saveQ(); resetItemForm(); writeForm(); setMode('cat'); $('resume').hidden = true; show('vForm'); }
+// ---------- ao voltar para o app ----------
+const AWAY = 'dd_away', AWAY_MS = 15 * 60 * 1000;
+const hasContent = q => !!(q.cli || q.wa || q.end || q.itens.length || (q.med && (q.med.txt || q.med.rows.length)));
+const strip = o => { const c = clone(o); delete c.total; delete c.ts; return JSON.stringify(c); };
+function savedAsIs() { const h = H.find(x => x.id === Q.id); return !!h && strip(h) === strip(Q); }
+function resumeCheck(away) {
+  if (!hasContent(Q)) return;
+  if (Q.num > 0 && savedAsIs()) { newQuote(); return; }   // já está salvo no histórico: começa limpo
+  if (away < AWAY_MS) return;                              // saiu rapidinho (ex.: copiar medidas no WhatsApp): mantém
+  const n = Q.itens.length, m = Q.med && Q.med.rows ? Q.med.rows.length : 0;
+  $('resTx').textContent = [Q.cli ? 'Cliente: ' + Q.cli : 'Sem nome de cliente', n ? `${n} ${n > 1 ? 'itens' : 'item'}` : '', m ? `${m} medida${m > 1 ? 's' : ''} colada${m > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
+  $('resume').hidden = false; show('vForm');
+}
 
 // ---------- eventos ----------
 $('tCat').onclick = () => setMode(false);
@@ -626,6 +639,23 @@ $('bImp').onchange = e => importBak(e.target.files[0]);
 
 // ---------- início ----------
 brand(); fillSvcSelect(); setMode(false); writeForm();
+{
+  const away = +(localStorage.getItem(AWAY) || 0);
+  resumeCheck(away ? Date.now() - away : Infinity);
+}
+document.addEventListener('visibilitychange', () => {
+  try {
+    if (document.visibilityState === 'hidden') localStorage.setItem(AWAY, Date.now());
+    else { const away = +(localStorage.getItem(AWAY) || 0); localStorage.removeItem(AWAY); const t = away ? Date.now() - away : 0; if (t > AWAY_MS || (t > 5 * 60 * 1000 && Q.num > 0 && savedAsIs())) resumeCheck(t); }
+  } catch {}
+});
+addEventListener('pagehide', () => { try { localStorage.setItem(AWAY, Date.now()); } catch {} });
+$('rCont').onclick = () => { $('resume').hidden = true; };
+$('rNew').onclick = () => { if (Q.num > 0 || confirm('Apagar o orçamento não terminado e começar outro?')) newQuote(); };
+$('bNewTop').onclick = () => {
+  if (hasContent(Q) && !(Q.num > 0 && savedAsIs()) && !confirm('Apagar o orçamento atual (cliente, itens e medidas) e começar outro?')) return;
+  newQuote(); toast('Novo orçamento');
+};
 $('appVer').textContent = 'Versão ' + APPV;
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const had = !!navigator.serviceWorker.controller; let reloaded = false;
