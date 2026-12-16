@@ -113,6 +113,7 @@ textarea{min-height:90px;resize:vertical}
 .chk{display:flex;gap:8px;flex-wrap:wrap}.chk label{margin:0;display:flex;align-items:center;gap:8px;background:var(--bg);color:var(--ink);padding:10px 14px;border-radius:12px;font-size:15px;min-height:44px;border:1.5px solid transparent}.chk label:has(input:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}.chk input{width:20px;height:20px;min-height:0;appearance:auto;accent-color:var(--c)}
 .rec{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}.rec button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:600;min-height:44px;text-align:left;color:var(--ink)}.rec button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
 #boxRec+label{margin-top:14px}
+.mv{background:#fff6e0;border:1.5px solid #e3c26f;color:#5c4400;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin:10px 0 0}
 .seg3{grid-template-columns:1fr 1fr 1fr}
 .mr{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .mr>input[type=checkbox]{width:24px;height:24px;min-height:0;appearance:auto;accent-color:var(--c);flex:none}
@@ -159,7 +160,8 @@ textarea{min-height:90px;resize:vertical}
       <div id="mBox" hidden>
         <div class="items"><div class="hd"><b>Marque as medidas deste serviço</b><span class="pill" id="mSum">0 selecionadas</span></div><div id="mRows"></div></div>
         <div class="mAct"><button type="button" id="mAll">Marcar as livres</button><button type="button" id="mNone">Desmarcar</button><button type="button" id="mClr">Apagar medidas</button></div>
-        <p class="hint">Escolha o serviço abaixo e toque em Adicionar. As medidas usadas ficam marcadas com o serviço.</p>
+        <p class="mv" id="mMove" hidden></p>
+        <p class="hint">Escolha o serviço abaixo e toque em Adicionar. As medidas usadas ficam marcadas com o serviço. Para trocar o serviço de uma medida já usada, é só marcar de novo e escolher o novo serviço.</p>
       </div>
     </div>
     <div id="boxCat">
