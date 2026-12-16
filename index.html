@@ -113,6 +113,17 @@ textarea{min-height:90px;resize:vertical}
 .chk{display:flex;gap:8px;flex-wrap:wrap}.chk label{margin:0;display:flex;align-items:center;gap:8px;background:var(--bg);color:var(--ink);padding:10px 14px;border-radius:12px;font-size:15px;min-height:44px;border:1.5px solid transparent}.chk label:has(input:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}.chk input{width:20px;height:20px;min-height:0;appearance:auto;accent-color:var(--c)}
 .rec{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}.rec button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:600;min-height:44px;text-align:left;color:var(--ink)}.rec button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
 #boxRec+label{margin-top:14px}
+.seg3{grid-template-columns:1fr 1fr 1fr}
+.mr{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.mr>input[type=checkbox]{width:24px;height:24px;min-height:0;appearance:auto;accent-color:var(--c);flex:none}
+.mr .tx{flex:1}.mr b{display:block;font-size:15px}.mr small{display:block;color:var(--mut);font-size:13px}
+.mr small i{font-style:normal;color:var(--c);font-weight:700}
+.mr.used{opacity:.6}
+.mr .mq{width:84px;flex:none;text-align:right;padding:8px;min-height:42px;font-size:15px}
+.mr .u{width:28px;flex:none;font-size:14px;color:var(--mut)}
+.mAct{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mAct button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px;font-weight:600}
+#mClr{color:var(--bad)}
 .req:after{content:" *";color:var(--bad)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -140,7 +151,17 @@ textarea{min-height:90px;resize:vertical}
 
   <div class="card">
     <h2><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></i>Serviços</h2>
-    <div class="seg"><button id="tCat" class="on">Catálogo</button><button id="tAv">Item avulso</button></div>
+    <div class="seg seg3"><button id="tCat" class="on">Catálogo</button><button id="tMed">Medidas</button><button id="tAv">Avulso</button></div>
+    <div id="boxMed" hidden>
+      <label for="mTxt">Cole aqui as medidas do cliente</label>
+      <textarea id="mTxt" placeholder="Sala 3,50 x 4,20&#10;Cozinha 3 x 2,8&#10;Quarto 1: 12,5 m²&#10;Sanca da sala 14 m"></textarea>
+      <button class="btn ghost" id="mRead" style="margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h12M3 18h8"/></svg>Ler medidas</button>
+      <div id="mBox" hidden>
+        <div class="items"><div class="hd"><b>Marque as medidas deste serviço</b><span class="pill" id="mSum">0 selecionadas</span></div><div id="mRows"></div></div>
+        <div class="mAct"><button type="button" id="mAll">Marcar as livres</button><button type="button" id="mNone">Desmarcar</button><button type="button" id="mClr">Apagar medidas</button></div>
+        <p class="hint">Escolha o serviço abaixo e toque em Adicionar. As medidas usadas ficam marcadas com o serviço.</p>
+      </div>
+    </div>
     <div id="boxCat">
       <div id="boxRec" hidden><label>Usados recentemente</label><div class="rec" id="recList"></div></div>
       <label for="fSvc">Todos os serviços</label>
@@ -300,6 +321,7 @@ textarea{min-height:90px;resize:vertical}
     </div>
     <div class="card">
       <h2>Instalar no iPhone</h2>
+      <p class="hint" id="appVer" style="margin-top:-8px"></p>
       <p style="margin:0">Abra este app no <b>Safari</b>, toque em <b>Compartilhar</b> (quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>. Depois disso ele abre como um aplicativo e funciona sem internet.</p>
     </div>
   </div>

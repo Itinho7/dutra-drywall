@@ -25,7 +25,8 @@ let SV = load(K.svc, null) || clone(DEFAULT_SERVICES);
 let H = load(K.hist, []);
 const blank = () => ({ id: uid(), num: 0, data: today(), cli: '', wa: '', end: '', itens: [], gas: 0, des: 0, obs: S.obs, met: true, pay: Object.assign(clone(S.pay), { parc: 1 }) });
 let Q = load(K.draft, null) || blank();
-let editIdx = -1, avulso = false;
+let editIdx = -1, avulso = false, mode = 'cat', editAmb = '';
+const APPV = '1.3';
 const saveS = () => save(K.set, S), saveSV = () => save(K.svc, SV), saveQ = () => save(K.draft, Q), saveH = () => save(K.hist, H);
 
 // ---------- marca ----------
@@ -79,17 +80,19 @@ function onSvc() {
   $('boxChapa').hidden = !s.chapa;
   $('pHint').textContent = `(tabela: ${brl(s.preco)}/${s.un})`;
 }
-function setMode(av) {
-  avulso = av;
-  $('tCat').classList.toggle('on', !av); $('tAv').classList.toggle('on', av);
-  $('boxCat').hidden = av; $('boxAv').hidden = !av;
+function setMode(m) {
+  if (m === true) m = 'av'; if (m === false) m = 'cat';
+  mode = m; const av = avulso = m === 'av';
+  $('tCat').classList.toggle('on', m === 'cat'); $('tAv').classList.toggle('on', av); $('tMed').classList.toggle('on', m === 'med');
+  $('boxCat').hidden = av; $('boxAv').hidden = !av; $('boxMed').hidden = m !== 'med';
+  if (m === 'med') { renderMed(); syncMedQty(); }
   $('fP').placeholder = av ? '0,00' : 'Usar preço da tabela';
   $('pHint2').hidden = av; $('pHint').hidden = av;
   if (!av) onSvc();
 }
 function resetItemForm() {
   $('fQ').value = ''; $('fP').value = ''; $('fAvN').value = '';
-  editIdx = -1; $('bAdd').querySelector('span').textContent = 'Adicionar';
+  editIdx = -1; editAmb = ''; $('bAdd').querySelector('span').textContent = 'Adicionar';
 }
 function addItem() {
   const q = num($('fQ').value);
@@ -103,17 +106,24 @@ function addItem() {
     const s = curSvc(), pm = $('fP').value.trim();
     it = { sid: s.id, nome: s.nome, q, un: $('fUn').value, preco: pm ? num(pm) : s.preco };
     if (s.chapa) it.ch = $('ch180').checked ? 2.16 : 2.88;
+    if (mode === 'med') {
+      const sel = medRows().filter(r => r.sel);
+      if (!sel.length) { toast('Marque pelo menos uma medida'); return; }
+      it.amb = sel.map(r => r.nome).join(', ');
+      sel.forEach(r => { r.sel = false; r.uso = s.nome; });
+    } else if (editAmb) it.amb = editAmb;
     pushRecent(s.id);
   }
   if (editIdx >= 0) { Q.itens.splice(editIdx, 0, it); toast('Item atualizado!'); }
   else { Q.itens.push(it); toast('Item adicionado!'); }
   resetItemForm(); saveQ(); renderList();
+  if (mode === 'med') { renderMed(); syncMedQty(); }
 }
 function renderList() {
   const L = Q.itens;
   const qt = L.reduce((a, i) => a + i.q, 0), tot = L.reduce((a, i) => a + lineTot(i), 0);
   $('pill').textContent = L.length ? `${L.length} ${L.length > 1 ? 'itens' : 'item'} · ${brl(tot)}` : '0 itens';
-  $('list').innerHTML = L.length ? L.map((i, k) => `<div class="it"><div class="tx"><b>${esc(i.nome)}</b><span>${fq(i.q)} ${esc(i.un)} × ${brl(i.preco)}${i.ch ? ` · chapa ${i.ch === 2.16 ? '1,20×1,80' : '1,20×2,40'}` : ''}</span></div><span class="v">${brl(lineTot(i))}</span>
+  $('list').innerHTML = L.length ? L.map((i, k) => `<div class="it"><div class="tx"><b>${esc(i.nome)}</b><span>${fq(i.q)} ${esc(i.un)} × ${brl(i.preco)}${i.ch ? ` · chapa ${i.ch === 2.16 ? '1,20×1,80' : '1,20×2,40'}` : ''}${i.amb ? `<br>${esc(i.amb)}` : ''}</span></div><span class="v">${brl(lineTot(i))}</span>
     <button class="ib" data-e="${k}" aria-label="Editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
     <button class="ib del" data-d="${k}" aria-label="Excluir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div>`).join('')
     : '<div class="empty">Nenhum item ainda. Escolha um serviço e toque em Adicionar.</div>';
@@ -126,9 +136,56 @@ function editItem(k) {
     if (it.ch) { $('ch180').checked = it.ch === 2.16; $('ch240').checked = it.ch !== 2.16; }
   } else { setMode(true); $('fAvN').value = it.nome; $('fP').value = fq(it.preco); }
   $('fUn').value = it.un; $('fQ').value = fq(it.q);
-  editIdx = k; $('bAdd').querySelector('span').textContent = 'Salvar alteração';
+  editIdx = k; editAmb = it.amb || ''; $('bAdd').querySelector('span').textContent = 'Salvar alteração';
   saveQ(); renderList();
   $('fSvc').closest('.card').scrollIntoView({ behavior: 'smooth' });
+}
+// ---------- medidas coladas ----------
+const N = '(\\d+(?:[.,]\\d+)?)';
+const RX_PAIR = new RegExp(N + '\\s*(?:m|cm)?\\s*(?:x|×|\\*|por)\\s*' + N + '(?:\\s*(?:m|cm)?\\s*(?:x|×|\\*|por)\\s*' + N + ')?', 'gi');
+const RX_AREA = new RegExp(N + '\\s*(?:m2|m²|mt2|mts2|metros?\\s+quadrados?)', 'i');
+const RX_LIN = new RegExp(N + '\\s*(?:ml|m|mt|mts|metros?)(?:\\s+lineares?)?(?![\\w²2])', 'i');
+const pn = s => parseFloat(String(s).replace(',', '.')) || 0;
+function parseMeasures(txt) {
+  const out = [];
+  String(txt || '').split(/\n|;/).forEach(raw => {
+    let l = raw.replace(/^\s*(?:[-–•*·▪️]+|\d+[.)]\s)\s*/u, '').replace(/\*/g, ' * ').trim();
+    if (!/\d/.test(l)) return;
+    let q = 0, un = 'm²', det = [], first = -1, m;
+    RX_PAIR.lastIndex = 0;
+    while ((m = RX_PAIR.exec(l))) {
+      let x = pn(m[1]), y = pn(m[2]); const cm = x > 30 && y > 30;
+      if (cm) { x /= 100; y /= 100; }
+      if (first < 0) first = m.index;
+      q += x * y; det.push(`${cm ? `${m[1]} × ${m[2]} cm = ` : ''}${fq(x)} × ${fq(y)}${m[3] ? ` (alt. ${m[3]})` : ''}`);
+    }
+    if (!det.length) {
+      if ((m = RX_AREA.exec(l))) { q = pn(m[1]); first = m.index; det.push(fq(q) + ' m²'); }
+      else if ((m = RX_LIN.exec(l))) { q = pn(m[1]); un = 'm'; first = m.index; det.push(fq(q) + ' m linear'); }
+      else if ((m = /(\d+(?:[.,]\d+)?)/.exec(l))) { q = pn(m[1]); first = m.index; det.push(fq(q) + ' m² (sem unidade)'); }
+    }
+    if (!(q > 0)) return;
+    let nome = l.slice(0, first).replace(/[\s:=–-]+$/, '').trim();
+    if (!nome) nome = 'Medida ' + (out.length + 1);
+    out.push({ nome: nome.charAt(0).toUpperCase() + nome.slice(1), det: det.join(' + '), q: Math.round(q * 100) / 100, un, sel: false, uso: '' });
+  });
+  return out;
+}
+const medRows = () => (Q.med = Q.med || { txt: '', rows: [] }).rows;
+function renderMed() {
+  const R = medRows();
+  $('mTxt').value = Q.med.txt || '';
+  $('mBox').hidden = !R.length;
+  $('mRows').innerHTML = R.map((r, i) => `<div class="mr${r.uso ? ' used' : ''}"><input type="checkbox" data-mi="${i}" ${r.sel ? 'checked' : ''} aria-label="${esc(r.nome)}"><div class="tx" data-mt="${i}"><b>${esc(r.nome)}</b><small>${esc(r.det)}${r.uso ? ` · <i>✓ ${esc(r.uso)}</i>` : ''}</small></div><input class="mq" data-mq="${i}" inputmode="decimal" value="${fq(r.q)}" aria-label="Metragem"><span class="u">${esc(r.un)}</span></div>`).join('');
+  const sel = R.filter(r => r.sel), tot = sel.reduce((a, r) => a + r.q, 0);
+  $('mSum').textContent = sel.length ? `${sel.length} selecionada${sel.length > 1 ? 's' : ''} · ${fq(tot)} ${sel[0].un}` : '0 selecionadas';
+}
+function syncMedQty() {
+  const sel = medRows().filter(r => r.sel);
+  if (!sel.length) { $('fQ').value = ''; return; }
+  const uns = [...new Set(sel.map(r => r.un))];
+  if (uns.length > 1) toast('Atenção: há medidas em m² e em metro linear marcadas juntas');
+  $('fQ').value = fq(sel.reduce((a, r) => a + r.q, 0)); $('fUn').value = uns[0];
 }
 function readForm() {
   Q.cli = $('fCli').value.trim(); Q.wa = $('fWa').value.trim(); Q.end = $('fEnd').value.trim();
@@ -272,7 +329,7 @@ async function makePdf() {
   // itens
   const met = Q.met !== false;
   const head = met ? [['Serviço', 'Qtd.', 'Valor unit.', 'Total']] : [['Serviço', 'Total']];
-  const body = Q.itens.map(i => met ? [clean(i.nome) + chTag(i), `${fq(i.q)} ${i.un}`, brl(i.preco), brl(lineTot(i))] : [clean(i.nome) + chTag(i), brl(lineTot(i))]);
+  const body = Q.itens.map(i => met ? [clean(i.nome) + chTag(i) + (i.amb ? '\nAmbientes: ' + i.amb : ''), `${fq(i.q)} ${i.un}`, brl(i.preco), brl(lineTot(i))] : [clean(i.nome) + chTag(i), brl(lineTot(i))]);
   doc.autoTable({
     startY: Q.end ? 90 : 84, head, body, theme: 'grid', margin: { left: 14, right: 14 },
     styles: { fontSize: 10, cellPadding: 3, lineColor: [228, 231, 236], textColor: 25 },
@@ -415,7 +472,29 @@ function newQuote() { Q = blank(); saveQ(); resetItemForm(); writeForm(); show('
 
 // ---------- eventos ----------
 $('tCat').onclick = () => setMode(false);
-$('tAv').onclick = () => setMode(true);
+$('tAv').onclick = () => setMode('av');
+$('tMed').onclick = () => setMode('med');
+$('mRead').onclick = () => {
+  const t = $('mTxt').value, R = parseMeasures(t);
+  if (!R.length) { toast('Não encontrei medidas nesse texto'); return; }
+  const old = medRows(); R.forEach(r => { const o = old.find(x => x.nome === r.nome && x.det === r.det); if (o) r.uso = o.uso; });
+  Q.med = { txt: t, rows: R }; saveQ(); renderMed(); syncMedQty();
+  toast(`${R.length} medida${R.length > 1 ? 's' : ''} encontrada${R.length > 1 ? 's' : ''}`);
+};
+$('mTxt').addEventListener('input', () => { medRows(); Q.med.txt = $('mTxt').value; saveQ(); });
+$('mRows').addEventListener('change', ev => {
+  const t = ev.target, R = medRows();
+  if (t.dataset.mi != null) R[+t.dataset.mi].sel = t.checked;
+  if (t.dataset.mq != null) R[+t.dataset.mq].q = num(t.value);
+  saveQ(); renderMed(); syncMedQty();
+});
+$('mRows').addEventListener('click', ev => {
+  const d = ev.target.closest('[data-mt]'); if (!d) return;
+  const r = medRows()[+d.dataset.mt]; r.sel = !r.sel; saveQ(); renderMed(); syncMedQty();
+});
+$('mAll').onclick = () => { medRows().forEach(r => r.sel = !r.uso); saveQ(); renderMed(); syncMedQty(); };
+$('mNone').onclick = () => { medRows().forEach(r => r.sel = false); saveQ(); renderMed(); syncMedQty(); };
+$('mClr').onclick = () => { if (!confirm('Apagar as medidas coladas?')) return; Q.med = { txt: '', rows: [] }; saveQ(); renderMed(); syncMedQty(); };
 $('fSvc').onchange = () => { onSvc(); renderRecent(); };
 $('recList').onclick = ev => {
   const b = ev.target.closest('[data-r]'); if (!b) return;
@@ -511,5 +590,12 @@ $('bImp').onchange = e => importBak(e.target.files[0]);
 
 // ---------- início ----------
 brand(); fillSvcSelect(); setMode(false); writeForm();
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+$('appVer').textContent = 'Versão ' + APPV;
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const had = !!navigator.serviceWorker.controller; let reloaded = false;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
+}
 }
